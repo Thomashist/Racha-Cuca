@@ -1,5 +1,6 @@
 #include <iostream> //biblioteca para entrada e saida de dados
 #include <vector> //biblioteca para utilizar vetores
+#include <utility> //biblioteca para utilizar swap
 
 using namespace std;
 
@@ -71,7 +72,7 @@ int main(){
    }
  }
  //verificar se o valor digitado pelo usuario é valido
- if(M < 1 || M > N || M > N * N - 1){
+ if(M < 1 || M >N * N - 1){
      cout << "Escolha uma peca entre 1 e "<< N * N -1 << "." << endl;
  }
  //verificar se o valor digitado pelo usuario não foi encontrado no tabuleiro
@@ -81,6 +82,7 @@ int main(){
 
  int linhaVazia = -1;
  int colunaVazia = -1;
+ bool movimentoValido = false;
 
  for(int i = 0; i< N; i++){
   for(int j = 0; j < N; j++){
@@ -90,18 +92,29 @@ int main(){
       if(linhaPeca == linhaVazia && colunaPeca == colunaVazia - 1){
         //peça a esquerda da vazia
         cout << "A peca escolhida esta a esquerda da peca vazia." << endl;
+        movimentoValido = true;
       }else if(linhaPeca == linhaVazia && colunaPeca == colunaVazia + 1){
         //peça a direita da vazia
         cout << "A peca escolhida esta a direita da peca vazia." << endl;
+        movimentoValido = true;
       }else if(linhaPeca == linhaVazia - 1 && colunaPeca == colunaVazia){
         //peça acima da vazia
         cout << "A peca escolhida esta acima da peca vazia." << endl;
+        movimentoValido = true;
       }else if(linhaPeca == linhaVazia + 1 && colunaPeca == colunaVazia){
         //peça abaixo da vazia
         cout << "A peca escolhida esta abaixo da peca vazia." << endl;
+        movimentoValido = true;
       }
     }
   }
+ }
+ //verificar se o movimento é valido
+ if(movimentoValido){
+    //trocar a peça escolhida pelo usuario com a peça vazia
+    swap(tabuleiro[linhaPeca][colunaPeca], tabuleiro[linhaVazia][colunaVazia]);
+ }else{
+    cout << "Movimento invalido." << endl;
  }
 
  return 0;
