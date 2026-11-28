@@ -1,5 +1,5 @@
-#include <iostream>
-#include <vector>
+#include <iostream> //biblioteca para entrada e saida de dados
+#include <vector> //biblioteca para utilizar vetores
 
 using namespace std;
 
@@ -7,7 +7,7 @@ using namespace std;
 int main(){
  //variavel para armazenar o tamanho do tabuleiro
  int N = 0;
- 
+
  //solicitar ao usuario o tamanho do tabuleiro, que deve ser entre 2 e 6
  do{
    //solicitar ao usuario o tamanho do tabuleiro
@@ -20,24 +20,22 @@ int main(){
     }
     //verificar se o valor digitado é valido
    }while(N < 2 || N > 6);
- 
  //criar o tabuleiro
  vector<vector<int>> tabuleiro(N, vector<int>(N));
  //preencher o tabuleiro
  for(int i=0; i < N; i++){
     for(int j=0; j < N; j++){
-      //preencher o tabuleiro com os valores de 1 a N*N-1 e o ultimo valor com 0 
+      //preencher o tabuleiro com os valores de 1 a N*N-1 e o ultimo valor com 0
       if(i==N-1 && j==N-1){
          //ultimo valor do tabuleiro é 0
         tabuleiro[i][j] = 0;
         //tabuleiro[i][j] = (i*N) + j + 1;
       }else{
          //preencher o tabuleiro com os valores de 1 a N*N-1
-        tabuleiro[i][j] = (i*N) + j + 1;  
+        tabuleiro[i][j] = (i*N) + j + 1;
       }
     }
  }
-
  //imprimir o tabuleiro
  for(int i=0; i < N; i++){
     for(int j=0; j < N; j++){
@@ -53,16 +51,58 @@ int main(){
     //passa para a proxima linha do tabuleiro
     cout<< "\n";
   }
+  //solicitar ao usuario o valor que deseja buscar no tabuleiro
+ int M = 0;
+ cout << "Digite o valor que deseja buscar no tabuleiro: ";
+ cin >> M;
+ //variaveis para armazenar a posicao da peça escolhida pelo usuario
+ int linhaPeca = -1;
+ int colunaPeca = -1;
 
-  int M = 0;
-  cout << "Digite o valor que deseja buscar no tabuleiro: ";
-  cin >> M;
  for(int i=0; i < N; i++){
-   for(int j=0; j < N; j++){
+    for(int j=0; j < N; j++){
+      //verificar se o valor digitado pelo usuario é igual ao valor do tabuleiro
       if(tabuleiro[i][j] == M){
-         cout << "Valor encontrado na posicao (" << i << ", " << j << ")." << endl;
+         //armazenar a posicao da peça escolhida pelo usuario
+         linhaPeca = i;
+         colunaPeca = j;
+         cout << "Valor encontrado na posicao: (" << linhaPeca << ", " << colunaPeca << ")" << endl;
       }
    }
  }
+ //verificar se o valor digitado pelo usuario é valido
+ if(M < 1 || M > N || M > N * N - 1){
+     cout << "Escolha uma peca entre 1 e "<< N * N -1 << "." << endl;
+ }
+ //verificar se o valor digitado pelo usuario não foi encontrado no tabuleiro
+ if(linhaPeca == -1 || colunaPeca == -1){
+         cout << "Valor nao encontrado no tabuleiro." << endl;
+ }
+
+ int linhaVazia = -1;
+ int colunaVazia = -1;
+
+ for(int i = 0; i< N; i++){
+  for(int j = 0; j < N; j++){
+    if(tabuleiro[i][j] == 0){
+      linhaVazia = i;
+      colunaVazia = j;
+      if(linhaPeca == linhaVazia && colunaPeca == colunaVazia - 1){
+        //peça a esquerda da vazia
+        cout << "A peca escolhida esta a esquerda da peca vazia." << endl;
+      }else if(linhaPeca == linhaVazia && colunaPeca == colunaVazia + 1){
+        //peça a direita da vazia
+        cout << "A peca escolhida esta a direita da peca vazia." << endl;
+      }else if(linhaPeca == linhaVazia - 1 && colunaPeca == colunaVazia){
+        //peça acima da vazia
+        cout << "A peca escolhida esta acima da peca vazia." << endl;
+      }else if(linhaPeca == linhaVazia + 1 && colunaPeca == colunaVazia){
+        //peça abaixo da vazia
+        cout << "A peca escolhida esta abaixo da peca vazia." << endl;
+      }
+    }
+  }
+ }
+
  return 0;
 }
