@@ -1,3 +1,5 @@
+// This file contains a tasks configuration 
+// for building C/C++ code using GCC or G++.
 {
   "tasks": [
     {

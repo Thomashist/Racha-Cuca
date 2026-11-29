@@ -2,8 +2,36 @@
 #include <vector> //biblioteca para utilizar vetores
 #include <utility> //biblioteca para utilizar swap
 #include <cstdlib> //biblioteca para utilizar rand
+#include <ctime> //biblioteca para utilizar time
 
 using namespace std;
+//função para verificar se o tabuleiro está resolvido
+bool tabuleiroResolvido(const vector<vector<int>>& tabuleiro, int N){
+  //variavel para armazenar o valor esperado na posição atual
+  int valorEsperado = 1;
+    //percorrer o tabuleiro e verificar se os valores estão na ordem correta
+    for (int i = 0; i < N; ++i) {
+        for (int j = 0; j < N; ++j) {
+            if (i == N - 1 && j == N - 1) {
+                // Última posição deve ser 0
+                if (tabuleiro[i][j] != 0) {
+                    // Se a última posição não for 0, o tabuleiro não está resolvido
+                    return false;
+                }
+            } else {
+                // Verificar se o valor na posição atual é o valor esperado
+                if (tabuleiro[i][j] != valorEsperado) {
+                    // Se o valor não for o esperado, o tabuleiro não está resolvido
+                    return false;
+                }
+                // Incrementar o valor esperado para a próxima posição
+                ++valorEsperado;
+            }
+        }
+    }
+    // Se todas as verificações passaram, o tabuleiro está resolvido
+    return true;
+}
 
 int main(){
  //variavel para armazenar o tamanho do tabuleiro
@@ -11,7 +39,7 @@ int main(){
 
  //solicitar ao usuario o tamanho do tabuleiro, que deve ser entre 2 e 6
  do{
-   //solicitar ao usuario o tamanho do tabuleiro
+    //solicitar ao usuario o tamanho do tabuleiro
     cout << "Digite o tamanho do tabuleiro (N): ";
     cin >> N;
 
@@ -19,8 +47,8 @@ int main(){
     if(N < 2 || N > 6){
        cout << "Numero invalido, digite um valor entre 2 e 6." << endl;
     }
-    //verificar se o valor digitado é valido
-   }while(N < 2 || N > 6);
+   //verificar se o valor digitado é valido
+  }while(N < 2 || N > 6);
  //criar o tabuleiro
  vector<vector<int>> tabuleiro(N, vector<int>(N));
  //preencher o tabuleiro
@@ -43,15 +71,19 @@ int main(){
  //encontrar a posicao da peça vazia
  for(int i=0; i < N; i++){
     for(int j=0; j < N; j++){
+      //verificar se o valor do tabuleiro é 0
       if(tabuleiro[i][j] == 0){
+        //armazenar a posicao da peça vazia
         linhaVazia = i;
         colunaVazia = j;
       }
     }
- }
+  }
  //variaveis para armazenar a posicao da peça candidata a ser trocada com a peça vazia
  int linhaCandidata = 0;
  int colunaCandidata = 0;
+ //iniciar o gerador de numeros aleatorios
+ srand(time(nullptr));
  //embaralhar o tabuleiro trocando a peça vazia com uma peça aleatoria
  for(int i = 0; i < N; i++){
   for(int j = 0; j < N; j++){
@@ -99,86 +131,102 @@ int main(){
     //passa para a proxima linha do tabuleiro
     cout<< "\n";
   }
-  //solicitar ao usuario o valor que deseja buscar no tabuleiro
- int M = 0;
- cout << "Digite o valor que deseja buscar no tabuleiro: ";
- cin >> M;
- //variaveis para armazenar a posicao da peça escolhida pelo usuario
- int linhaPeca = -1;
- int colunaPeca = -1;
+  //enquanto o tabuleiro não estiver resolvido, solicitar ao usuario a peça que deseja mover
+ while(tabuleiroResolvido(tabuleiro, N) == false){
+    //variavel para armazenar o valor que o usuario deseja buscar no tabuleiro
+    int M = 0;
+    cout << "Digite o valor que deseja buscar no tabuleiro: ";
+    cin >> M;
+    //verificar se o valor digitado pelo usuario é valido
+    if(M < 1 || M >N * N - 1){
+      cout << "Escolha uma peca entre 1 e "<< N * N -1 << "." << endl;
+      //solicitar ao usuario para digitar um valor valido
+      continue;
+    }
+    //variaveis para armazenar a posicao da peça escolhida pelo usuario
+    int linhaPeca = -1;
+    int colunaPeca = -1;
 
- for(int i=0; i < N; i++){
-    for(int j=0; j < N; j++){
-      //verificar se o valor digitado pelo usuario é igual ao valor do tabuleiro
-      if(tabuleiro[i][j] == M){
-         //armazenar a posicao da peça escolhida pelo usuario
-         linhaPeca = i;
-         colunaPeca = j;
-         cout << "Valor encontrado na posicao: (" << linhaPeca << ", " << colunaPeca << ")" << endl;
-      }
-   }
- }
- //verificar se o valor digitado pelo usuario é valido
- if(M < 1 || M >N * N - 1){
-     cout << "Escolha uma peca entre 1 e "<< N * N -1 << "." << endl;
- }
- //verificar se o valor digitado pelo usuario não foi encontrado no tabuleiro
- if(linhaPeca == -1 || colunaPeca == -1){
-         cout << "Valor nao encontrado no tabuleiro." << endl;
- }
- //variaveis para armazenar a posicao da peça vazia
- linhaVazia = -1;
- colunaVazia = -1;
- bool movimentoValido = false;
-
- //verificar se a peça escolhida pelo usuario está ao lado da peça vazia
- for(int i = 0; i< N; i++){
-  for(int j = 0; j < N; j++){
-    if(tabuleiro[i][j] == 0){
-      linhaVazia = i;
-      colunaVazia = j;
-      if(linhaPeca == linhaVazia && colunaPeca == colunaVazia - 1){
-        //peça a esquerda da vazia
-        cout << "A peca escolhida esta a esquerda da peca vazia." << endl;
-        movimentoValido = true;
-      }else if(linhaPeca == linhaVazia && colunaPeca == colunaVazia + 1){
-        //peça a direita da vazia
-        cout << "A peca escolhida esta a direita da peca vazia." << endl;
-        movimentoValido = true;
-      }else if(linhaPeca == linhaVazia - 1 && colunaPeca == colunaVazia){
-        //peça acima da vazia
-        cout << "A peca escolhida esta acima da peca vazia." << endl;
-        movimentoValido = true;
-      }else if(linhaPeca == linhaVazia + 1 && colunaPeca == colunaVazia){
-        //peça abaixo da vazia
-        cout << "A peca escolhida esta abaixo da peca vazia." << endl;
-        movimentoValido = true;
+    //percorrer o tabuleiro e verificar se o valor digitado pelo usuario está presente no tabuleiro
+    for(int i=0; i < N; i++){
+        for(int j=0; j < N; j++){
+          //verificar se o valor digitado pelo usuario é igual ao valor do tabuleiro
+          if(tabuleiro[i][j] == M){
+            //armazenar a posicao da peça escolhida pelo usuario
+            linhaPeca = i;
+            colunaPeca = j;
+            //imprimir a posicao da peça escolhida pelo usuario
+            cout << "Valor encontrado na posicao: (" << linhaPeca << ", " << colunaPeca << ")" << endl;
+          }
       }
     }
-  }
- }
- //verificar se o movimento é valido
- if(movimentoValido){
-    //trocar a peça escolhida pelo usuario com a peça vazia
-    swap(tabuleiro[linhaPeca][colunaPeca], tabuleiro[linhaVazia][colunaVazia]);
- }else{
-    cout << "Movimento invalido." << endl;
- }
- //imprimir o tabuleiro atualizado
- for(int i=0; i < N; i++){
-    for(int j=0; j < N; j++){
-      //imprimir o tabuleiro, se o valor for 0 imprimir espaço em branco
-      if(tabuleiro[i][j] == 0){
-         //imprimir espaço em branco
-        cout<< "  ";
-      }else{
-         //imprimir o valor do tabuleiro
-        cout<< tabuleiro[i][j] << " ";
+    //verificar se o valor digitado pelo usuario não foi encontrado no tabuleiro
+    if(linhaPeca == -1 || colunaPeca == -1){
+      cout << "Valor nao encontrado no tabuleiro." << endl;
+      //solicitar ao usuario para digitar um valor valido
+      continue;
+    }
+    //variaveis para armazenar a posicao da peça vazia
+    linhaVazia = -1;
+    colunaVazia = -1;
+    //variavel para verificar se o movimento é valido
+    bool movimentoValido = false;
+
+    //verificar se a peça escolhida pelo usuario está ao lado da peça vazia
+    for(int i = 0; i< N; i++){
+      for(int j = 0; j < N; j++){
+        if(tabuleiro[i][j] == 0){
+          //armazenar a posicao da peça vazia
+          linhaVazia = i;
+          colunaVazia = j;
+          if(linhaPeca == linhaVazia && colunaPeca == colunaVazia - 1){
+            //peça a esquerda da vazia
+            cout << "A peca escolhida esta a esquerda da peca vazia." << endl;
+            movimentoValido = true;
+          }else if(linhaPeca == linhaVazia && colunaPeca == colunaVazia + 1){
+            //peça a direita da vazia
+            cout << "A peca escolhida esta a direita da peca vazia." << endl;
+            movimentoValido = true;
+          }else if(linhaPeca == linhaVazia - 1 && colunaPeca == colunaVazia){
+            //peça acima da vazia
+            cout << "A peca escolhida esta acima da peca vazia." << endl;
+            movimentoValido = true;
+          }else if(linhaPeca == linhaVazia + 1 && colunaPeca == colunaVazia){
+            //peça abaixo da vazia
+            cout << "A peca escolhida esta abaixo da peca vazia." << endl;
+            movimentoValido = true;
+          }
+        }
       }
     }
-    //passa para a proxima linha do tabuleiro
-    cout<< "\n";
-  }
-
+    //verificar se o movimento é valido
+    if(movimentoValido){
+      //trocar a peça escolhida pelo usuario com a peça vazia
+      swap(tabuleiro[linhaPeca][colunaPeca], tabuleiro[linhaVazia][colunaVazia]);
+    }else{
+      cout << "Movimento invalido." << endl;
+    }
+    //imprimir o tabuleiro atualizado
+    for(int i=0; i < N; i++){
+      for(int j=0; j < N; j++){
+        //imprimir o tabuleiro, se o valor for 0 imprimir espaço em branco
+         if(tabuleiro[i][j] == 0){
+          //imprimir espaço em branco
+           cout<< "  ";
+        }else{
+          //imprimir o valor do tabuleiro
+          cout<< tabuleiro[i][j] << " ";
+        }
+      }
+      //passa para a proxima linha do tabuleiro
+      cout<< "\n";
+    }
+ }
+ //verificar se o tabuleiro está resolvido
+ if(tabuleiroResolvido(tabuleiro, N)){
+   //imprimir mensagem de vitória
+   cout << "Parabens, voce venceu o jogo!" << endl;
+ }
+ 
  return 0;
 }
