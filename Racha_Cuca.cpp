@@ -52,9 +52,12 @@ int main(){
  //variaveis para armazenar a posicao da peça candidata a ser trocada com a peça vazia
  int linhaCandidata = 0;
  int colunaCandidata = 0;
- bool movimentoValido = false;
  //embaralhar o tabuleiro trocando a peça vazia com uma peça aleatoria
- do{
+ for(int i = 0; i < N; i++){
+  for(int j = 0; j < N; j++){
+    //variavel para verificar se o movimento é valido
+    bool movimentoValido = false;
+    do{
     //gerar uma posicao aleatoria para a peça candidata
     linhaCandidata = rand() % N;
     colunaCandidata = rand() % N;
@@ -72,9 +75,14 @@ int main(){
         //peça abaixo da vazia
         movimentoValido = true;
     }
-  }while(!movimentoValido);
-  //trocar a peça candidata com a peça vazia
-  swap(tabuleiro[linhaCandidata][colunaCandidata], tabuleiro[linhaVazia][colunaVazia]);
+    }while(!movimentoValido);
+    //trocar a peça candidata com a peça vazia
+    swap(tabuleiro[linhaCandidata][colunaCandidata], tabuleiro[linhaVazia][colunaVazia]);
+    //atualizar a posicao da peça vazia
+    linhaVazia = linhaCandidata;
+    colunaVazia = colunaCandidata;
+    }
+ }
 
  //imprimir o tabuleiro
  for(int i=0; i < N; i++){
@@ -119,8 +127,8 @@ int main(){
          cout << "Valor nao encontrado no tabuleiro." << endl;
  }
  //variaveis para armazenar a posicao da peça vazia
- int linhaVazia = -1;
- int colunaVazia = -1;
+ linhaVazia = -1;
+ colunaVazia = -1;
  bool movimentoValido = false;
 
  //verificar se a peça escolhida pelo usuario está ao lado da peça vazia
