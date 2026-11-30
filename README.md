@@ -1,13 +1,39 @@
 # Racha-Cuca
 Projeto Racha Cuca em C++
--> Como jogar?
 
-_Primeiramente, digitamos um valor inteiro de 2 a 6 para criar o tamanho do tabuleiro.
+Autor: Thomás R. Babos
 
-_Em seguida, o tabuleiro é embaralhado e escolhemos um valor entre 1 e (N * N - 1) para tentar mover a peça.
+Sobre o Projeto
+Criado em C++, tem a proposta de aprendizado, o tabuleiro é montado a partir de uma imagem PPM em tamanho de N * N, N = 2 a 6.
 
-_A peça escolhida só pode ser movida se estiver ao lado do espaço vazio, na horizontal ou na vertical.
+Ambiente de desenvolvimento:
+- Linux(Fedora 45)
+- Vscode
+- Compilador G++
+- Imagem no formato PPM P3 ou P6
 
-_Se o movimento não for válido, o tabuleiro continua igual e podemos tentar novamente.
+Executar:
+- ctrl + shift + b
+- No terminal:
+  ./Racha_Cuca
 
-_O jogo termina quando todas as peças estiverem na ordem correta e o espaço vazio ficar no canto inferior direito.
+Digite um tamanho de tabuleiro entre 2 e 6. Quando solicitado o caminho da imagem, pressione Enter para usar a imagem padrão ou informe outro arquivo PPM.
+
+Como Jogar:
+ - Menu inicial
+1- iniciar uma partida
+2- mostrar a solução passo a passo
+3- importar uma partida salva
+
+Durante uma partida:
+_ Digite o número de uma peça para tentar movê-la para o espaço vazio.
+_ 0 — desfazer a jogada.
+_ -1 — refazer; se houver mais de um ramo, escolha um dos caminhos listados.
+_ -2 — reproduzir o caminho até um nó escolhido.
+_ -3 — sair da partida.
+_ -4 — exportar a partida.
+
+Objetivo do jogo:
+Montar a imagem, ela vem embaralhada e voçê tem que ir modificando ela ate achar sua versão resolvida.
+
+
