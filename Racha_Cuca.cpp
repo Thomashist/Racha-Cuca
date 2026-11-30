@@ -4,9 +4,10 @@
 #include <cstdlib> //biblioteca para utilizar rand
 #include <ctime> //biblioteca para utilizar time
 #include <fstream> //biblioteca para utilizar arquivos
-#include <string> //biblioteca para utilizar strings
+#include <string> //biblioteca para utilizar string e to_string
 
 using namespace std;
+
 //função para verificar se o tabuleiro está resolvido
 bool tabuleiroResolvido(const vector<vector<int>>& tabuleiro, int N){
   //variavel para armazenar o valor esperado na posição atual
@@ -30,15 +31,10 @@ bool tabuleiroResolvido(const vector<vector<int>>& tabuleiro, int N){
                 ++valorEsperado;
             }
         }
-        
     }
     // Se todas as verificações passaram, o tabuleiro está resolvido
     return true;
 }
-//estrutura para armazenar os valores das cores de um pixel
-struct Pixel {
-    int r, g, b;
-};
 
 //função para salvar o tabuleiro atual em um arquivo ppm
 void salvarTabuleiro(const vector<vector<int>>& tabuleiro, int N,
@@ -122,7 +118,6 @@ int main(){
       if(i==N-1 && j==N-1){
          //ultimo valor do tabuleiro é 0
         tabuleiro[i][j] = 0;
-        //tabuleiro[i][j] = (i*N) + j + 1;
       }else{
          //preencher o tabuleiro com os valores de 1 a N*N-1
         tabuleiro[i][j] = (i*N) + j + 1;
@@ -133,6 +128,8 @@ int main(){
  int larguraImagem;//largura da imagem
  int alturaImagem;//altura da imagem
  int valorMaximo;//valor maximo da cor
+
+ int vermelho, verde, azul;//variaveis para armazenar os valores das cores
 
  ifstream imagem("files/tucano_960x960.ppm");//abrir a imagem
 
@@ -150,7 +147,24 @@ int main(){
  cout << larguraImagem << " " << alturaImagem << endl;//imprimir a largura e altura da imagem
  cout << valorMaximo << endl;//imprimir o valor maximo da cor
 
+ //matrizes para armazenar as cores de cada pixel da imagem original
+ vector<vector<int>> imgVermelho(alturaImagem, vector<int>(larguraImagem));
+ vector<vector<int>> imgVerde(alturaImagem, vector<int>(larguraImagem));
+ vector<vector<int>> imgAzul(alturaImagem, vector<int>(larguraImagem));
 
+ //ler os pixels da imagem
+ for(int y = 0; y < alturaImagem; y++){
+    for(int x = 0; x < larguraImagem; x++){
+      //ler as 3 cores do pixel
+      imagem >> vermelho >> verde >> azul;
+      //armazenar nas matrizes
+      imgVermelho[y][x] = vermelho;
+      imgVerde[y][x] = verde;
+      imgAzul[y][x] = azul;
+    }
+ }
+ //fechar a imagem
+ imagem.close();
 
  //variaveis para armazenar a posicao da peça vazia
  int linhaVazia = -1;
@@ -205,6 +219,9 @@ int main(){
     }
  }
 
+ //salvar a imagem do tabuleiro embaralhado
+ salvarTabuleiro(tabuleiro, N, imgVermelho, imgVerde, imgAzul, larguraImagem, alturaImagem, valorMaximo, "tabuleiro.ppm");
+
  //imprimir o tabuleiro
  for(int i=0; i < N; i++){
     for(int j=0; j < N; j++){
@@ -225,7 +242,7 @@ int main(){
 
   cout << "Escolha uma opcao:" << endl;
   cout << "1 - Jogar" << endl;
-  cout << "2 - Soluçao passo a passo" << endl;
+  cout << "2 - Solucao passo a passo" << endl;
   cin >> opcao;
   switch(opcao){
     case 1:
@@ -320,12 +337,14 @@ int main(){
             //passa para a proxima linha do tabuleiro
             cout<< "\n";
           }
+          //salvar a imagem do tabuleiro atualizado
+          salvarTabuleiro(tabuleiro, N, imgVermelho, imgVerde, imgAzul, larguraImagem, alturaImagem, valorMaximo, "tabuleiro.ppm");
       }
     break;
     case 2:
       //opcao mostrar tabulheiro resolvido
       //percorrer o vetor de movimentos de trás para frente
-      for (int i = static_cast<int>(movimentos.size()) - 1; i >= 0; --i) { 
+      for (int i = static_cast<int>(movimentos.size()) - 1; i >= 0; --i) {
       // desfazer o movimento registrado em movimentos[i]
       int valor = movimentos[i];
         // encontrar a posição do valor no tabuleiro
@@ -360,6 +379,8 @@ int main(){
         }
         // trocar a peça com a peça vazia
         swap(tabuleiro[linhaPeca][colunaPeca], tabuleiro[linhaVazia][colunaVazia]);
+        //salvar a imagem de cada passo da solucao
+        salvarTabuleiro(tabuleiro, N, imgVermelho, imgVerde, imgAzul, larguraImagem, alturaImagem, valorMaximo, "passo_" + to_string(movimentos.size() - i) + ".ppm");
         //imprimir o tabuleiro resolvido
         for(int i=0; i < N; i++){
           for(int j=0; j < N; j++){
@@ -383,12 +404,12 @@ int main(){
       cout << "Opcao invalida." << endl;
       break;
   }
-  
+
  //verificar se o tabuleiro está resolvido
  if(tabuleiroResolvido(tabuleiro, N)){
    //imprimir mensagem de vitória
    cout << "Parabens, voce venceu o jogo!" << endl;
  }
- 
+
  return 0;
 }
