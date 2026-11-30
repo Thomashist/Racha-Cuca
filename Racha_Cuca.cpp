@@ -37,54 +37,264 @@ bool tabuleiroResolvido(const vector<vector<int>>& tabuleiro, int N){
 }
 
 //função para salvar o tabuleiro atual em um arquivo ppm
+//funciona mesmo quando largura/altura não são divisiveis por N
 void salvarTabuleiro(const vector<vector<int>>& tabuleiro, int N,
                      const vector<vector<int>>& imgVermelho,
                      const vector<vector<int>>& imgVerde,
                      const vector<vector<int>>& imgAzul,
                      int largura, int altura, int valorMaximo, string nomeArquivo){
-  //tamanho de cada peça em pixels
-  int tamLargura = largura / N;
-  int tamAltura = altura / N;
+  //matrizes para montar a imagem de saida (mesmo tamanho da imagem original)
+  vector<vector<int>> saidaVermelho(altura, vector<int>(largura));
+  vector<vector<int>> saidaVerde(altura, vector<int>(largura));
+  vector<vector<int>> saidaAzul(altura, vector<int>(largura));
+
+  //percorrer cada celula do tabuleiro
+  for(int i = 0; i < N; i++){
+    for(int j = 0; j < N; j++){
+      //valor da peça que esta nessa celula
+      int valor = tabuleiro[i][j];
+
+      //limites da celula de destino na imagem de saida
+      //(usar k * tamanho / N distribui os pixels que sobram entre as celulas)
+      int yInicio = i * altura / N;
+      int yFim = (i + 1) * altura / N;
+      int xInicio = j * largura / N;
+      int xFim = (j + 1) * largura / N;
+      //tamanho da celula de destino
+      int alturaDestino = yFim - yInicio;
+      int larguraDestino = xFim - xInicio;
+
+      //variaveis para os limites da peça na imagem original
+      int yInicioOriginal = 0;
+      int xInicioOriginal = 0;
+      int alturaOriginal = 1;
+      int larguraOriginal = 1;
+
+      if(valor != 0){
+        //posicao onde essa peça fica na imagem original
+        int linhaOriginal = (valor - 1) / N;
+        int colunaOriginal = (valor - 1) % N;
+        //limites da peça na imagem original
+        yInicioOriginal = linhaOriginal * altura / N;
+        xInicioOriginal = colunaOriginal * largura / N;
+        alturaOriginal = (linhaOriginal + 1) * altura / N - yInicioOriginal;
+        larguraOriginal = (colunaOriginal + 1) * largura / N - xInicioOriginal;
+      }
+
+      //percorrer todos os pixels da celula de destino
+      for(int y = yInicio; y < yFim; y++){
+        for(int x = xInicio; x < xFim; x++){
+          if(valor == 0){
+            //peça vazia fica preta
+            saidaVermelho[y][x] = 0;
+            saidaVerde[y][x] = 0;
+            saidaAzul[y][x] = 0;
+          }else{
+            //posicao do pixel dentro da peça original
+            //(a divisao ajusta caso a peça original tenha 1 pixel a mais ou a menos que a celula)
+            int yOriginal = yInicioOriginal + (y - yInicio) * alturaOriginal / alturaDestino;
+            int xOriginal = xInicioOriginal + (x - xInicio) * larguraOriginal / larguraDestino;
+            //copiar a cor do pixel original
+            saidaVermelho[y][x] = imgVermelho[yOriginal][xOriginal];
+            saidaVerde[y][x] = imgVerde[yOriginal][xOriginal];
+            saidaAzul[y][x] = imgAzul[yOriginal][xOriginal];
+          }
+        }// Valida se uma matriz NxN contém exatamente todos os números de 0 a N*N-1
+bool validarEstadoTabuleiro(const vector<vector<int>>& mat, int N) {
+    int total = N * N;
+    vector<bool> visto(total, false);
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            int val = mat[i][j];
+            if (val < 0 || val >= total || visto[val]) {
+                return false; // Número fora do intervalo ou repetido
+            }
+            visto[val] = true;
+        }
+    }
+    return true;
+}
+
+// Importa e valida rigorosamente a árvore de estados no formato RC216-L7
+bool importarArvoreRC216(const string& nomeArquivo, No*& raiz, No*& atual, int& N, int& proximoId, string& caminhoImagem) {
+    ifstream arq(nomeArquivo);
+    if (!arq.is_open()) {
+        cout << "Erro: Nao foi possivel abrir o arquivo '" << nomeArquivo << "'." << endl;
+        return false;
+    }
+
+    string formato;
+    if (!(arq >> formato) || formato != "RC216-L7") {
+        cout << "Erro: Cabecalho invalido (esperado RC216-L7)." << endl;
+        return false;
+    }
+
+    string chave, igual;
+    int verif = 0;
+    if (!(arq >> chave >> igual >> verif) || chave != "RC216_VERIFICACAO" || igual != "=" || verif != RC216_VERIFICACAO) {
+        cout << "Erro: RC216_VERIFICACAO invalida (esperado " << RC216_VERIFICACAO << ")." << endl;
+        return false;
+    }
+
+    string tagN, tagImg, tagAtual, tagTotal;
+    int novoN = 0, idAtual = 0, totalNos = 0;
+    string novaImagem;
+
+    if (!(arq >> tagN >> novoN) || tagN != "N" || novoN < 2 || novoN > 6) {
+        cout << "Erro: Tamanho N invalido no arquivo (deve estar entre 2 e 6)." << endl;
+        return false;
+    }
+
+    if (!(arq >> tagImg >> novaImagem) || tagImg != "IMAGEM" || novaImagem.empty()) {
+        cout << "Erro: Caminho da imagem invalido no cabecalho." << endl;
+        return false;
+    }
+
+    if (!(arq >> tagAtual >> idAtual) || tagAtual != "ATUAL") {
+        cout << "Erro: Campo ATUAL invalido." << endl;
+        return false;
+    }
+
+    if (!(arq >> tagTotal >> totalNos) || tagTotal != "TOTAL_NOS" || totalNos <= 0) {
+        cout << "Erro: TOTAL_NOS invalido." << endl;
+        return false;
+    }
+
+    vector<No*> nosLidos;
+    vector<int> idsPais;
+    int maiorId = -1;
+
+    auto limparTemporarios = [&]() {
+        for (No* n : nosLidos) delete n;
+    };
+
+    for (int k = 0; k < totalNos; k++) {
+        string tagNo;
+        int id, idPai, peca;
+        if (!(arq >> tagNo >> id >> idPai >> peca) || tagNo != "NO" || id < 0) {
+            cout << "Erro: Falha ao ler cabecalho do no #" << k << " (arquivo incompleto ou corrompido)." << endl;
+            limparTemporarios();
+            return false;
+        }
+
+        // Verifica ID duplicado
+        for (No* existente : nosLidos) {
+            if (existente->id == id) {
+                cout << "Erro: ID de no duplicado (" << id << ")." << endl;
+                limparTemporarios();
+                return false;
+            }
+        }
+
+        vector<vector<int>> mat(novoN, vector<int>(novoN));
+        for (int i = 0; i < novoN; i++) {
+            for (int j = 0; j < novoN; j++) {
+                if (!(arq >> mat[i][j])) {
+                    cout << "Erro: Arquivo truncado ao ler matriz do no #" << id << "." << endl;
+                    limparTemporarios();
+                    return false;
+                }
+            }
+        }
+
+        if (!validarEstadoTabuleiro(mat, novoN)) {
+            cout << "Erro: O estado do tabuleiro no no #" << id << " contem valores invalidos ou repetidos." << endl;
+            limparTemporarios();
+            return false;
+        }
+
+        No* novoNo = new No(id, peca, mat, nullptr);
+        nosLidos.push_back(novoNo);
+        idsPais.push_back(idPai);
+        if (id > maiorId) maiorId = id;
+    }
+
+    // Verifica se há lixo extra inesperado após o último nó
+    string sobra;
+    if (arq >> sobra) {
+        cout << "Erro: Dados extras inesperados apos o ultimo no ('" << sobra << "')." << endl;
+        limparTemporarios();
+        return false;
+    }
+    arq.close();
+
+    // Reconstrói as ligações e valida raiz única e pais existentes
+    No* novaRaiz = nullptr;
+    int qtdRaizes = 0;
+
+    for (size_t i = 0; i < nosLidos.size(); i++) {
+        if (idsPais[i] == -1) {
+            novaRaiz = nosLidos[i];
+            qtdRaizes++;
+        } else {
+            if (idsPais[i] == nosLidos[i]->id) {
+                cout << "Erro: No #" << nosLidos[i]->id << " aponta para si mesmo como pai." << endl;
+                limparTemporarios();
+                return false;
+            }
+            bool paiEncontrado = false;
+            for (size_t j = 0; j < nosLidos.size(); j++) {
+                if (nosLidos[j]->id == idsPais[i]) {
+                    nosLidos[i]->pai = nosLidos[j];
+                    nosLidos[j]->filhos.push_back(nosLidos[i]);
+                    paiEncontrado = true;
+                    break;
+                }
+            }
+            if (!paiEncontrado) {
+                cout << "Erro: No #" << nosLidos[i]->id << " referencia pai inexistente (#" << idsPais[i] << ")." << endl;
+                limparTemporarios();
+                return false;
+            }
+        }
+    }
+
+    if (qtdRaizes != 1 || !novaRaiz) {
+        cout << "Erro: A arvore deve ter exatamente 1 raiz (encontradas: " << qtdRaizes << ")." << endl;
+        limparTemporarios();
+        return false;
+    }
+
+    No* novoAtual = buscarNoPorId(novaRaiz, idAtual);
+    if (!novoAtual) {
+        cout << "Erro: O no atual (#" << idAtual << ") indicado no cabecalho nao existe na arvore." << endl;
+        limparTemporarios();
+        return false;
+    }
+
+    // Confirma que todos os nós são alcançáveis a partir da raiz (sem ciclos desconexos)
+    vector<No*> alcancaveis;
+    coletarNos(novaRaiz, alcancaveis);
+    if (alcancaveis.size() != nosLidos.size()) {
+        cout << "Erro: Existem nos desconexos ou ciclos na estrutura da arvore." << endl;
+        limparTemporarios();
+        return false;
+    }
+
+    liberarArvore(raiz);
+    raiz = novaRaiz;
+    atual = novoAtual;
+    N = novoN;
+    caminhoImagem = novaImagem;
+    proximoId = maiorId + 1;
+    return true;
+}
+      }
+    }
+  }
 
   //criar o arquivo de saida
   ofstream saida(nomeArquivo);
 
   //escrever o cabeçalho do ppm
   saida << "P3" << "\n";
-  saida << tamLargura * N << " " << tamAltura * N << "\n";
+  saida << largura << " " << altura << "\n";
   saida << valorMaximo << "\n";
 
-  //percorrer todos os pixels da imagem de saida
-  for(int y = 0; y < tamAltura * N; y++){
-    for(int x = 0; x < tamLargura * N; x++){
-      //descobrir em qual posicao do tabuleiro esse pixel esta
-      int linhaTabuleiro = y / tamAltura;
-      int colunaTabuleiro = x / tamLargura;
-      //valor da peça que esta nessa posicao
-      int valor = tabuleiro[linhaTabuleiro][colunaTabuleiro];
-
-      //variaveis para armazenar a cor do pixel
-      int vermelho, verde, azul;
-
-      if(valor == 0){
-        //peça vazia fica preta
-        vermelho = 0;
-        verde = 0;
-        azul = 0;
-      }else{
-        //posicao onde essa peça fica na imagem original
-        int linhaOriginal = (valor - 1) / N;
-        int colunaOriginal = (valor - 1) % N;
-        //posicao do pixel dentro da imagem original
-        int yOriginal = linhaOriginal * tamAltura + (y % tamAltura);
-        int xOriginal = colunaOriginal * tamLargura + (x % tamLargura);
-        //copiar a cor do pixel original
-        vermelho = imgVermelho[yOriginal][xOriginal];
-        verde = imgVerde[yOriginal][xOriginal];
-        azul = imgAzul[yOriginal][xOriginal];
-      }
-      //escrever o pixel no arquivo
-      saida << vermelho << " " << verde << " " << azul << " ";
+  //escrever todos os pixels da imagem de saida
+  for(int y = 0; y < altura; y++){
+    for(int x = 0; x < largura; x++){
+      saida << saidaVermelho[y][x] << " " << saidaVerde[y][x] << " " << saidaAzul[y][x] << " ";
     }
     //passa para a proxima linha da imagem
     saida << "\n";
@@ -131,7 +341,7 @@ int main(){
 
  int vermelho, verde, azul;//variaveis para armazenar os valores das cores
 
- ifstream imagem("files/tucano_960x960.ppm");//abrir a imagem
+ ifstream imagem("files/tucano_740x740.ppm", ios::binary);//abrir a imagem em modo binario
 
  if (!imagem.is_open()) {//verificar se a imagem foi aberta com sucesso
     cout << "Nao foi possivel abrir a imagem." << endl;
@@ -152,11 +362,25 @@ int main(){
  vector<vector<int>> imgVerde(alturaImagem, vector<int>(larguraImagem));
  vector<vector<int>> imgAzul(alturaImagem, vector<int>(larguraImagem));
 
+ //se o formato for P6 (binario), consumir o caractere de quebra de linha que vem depois do valor maximo
+ if(formatoImagem == "P6"){
+    imagem.get();
+ }
+
  //ler os pixels da imagem
  for(int y = 0; y < alturaImagem; y++){
     for(int x = 0; x < larguraImagem; x++){
-      //ler as 3 cores do pixel
-      imagem >> vermelho >> verde >> azul;
+      if(formatoImagem == "P6"){
+        //P6: cada cor ocupa 1 byte
+        unsigned char cores[3];
+        imagem.read(reinterpret_cast<char*>(cores), 3);
+        vermelho = cores[0];
+        verde = cores[1];
+        azul = cores[2];
+      }else{
+        //P3: as cores estao escritas como texto
+        imagem >> vermelho >> verde >> azul;
+      }
       //armazenar nas matrizes
       imgVermelho[y][x] = vermelho;
       imgVerde[y][x] = verde;
@@ -242,7 +466,7 @@ int main(){
 
   cout << "Escolha uma opcao:" << endl;
   cout << "1 - Jogar" << endl;
-  cout << "2 - Solucao passo a passo" << endl;
+  cout << "2 - Soluçao passo a passo" << endl;
   cin >> opcao;
   switch(opcao){
     case 1:
