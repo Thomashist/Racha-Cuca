@@ -3,6 +3,8 @@
 #include <utility> //biblioteca para utilizar swap
 #include <cstdlib> //biblioteca para utilizar rand
 #include <ctime> //biblioteca para utilizar time
+#include <fstream> //biblioteca para utilizar arquivos
+#include <string> //biblioteca para utilizar strings
 
 using namespace std;
 //função para verificar se o tabuleiro está resolvido
@@ -28,9 +30,71 @@ bool tabuleiroResolvido(const vector<vector<int>>& tabuleiro, int N){
                 ++valorEsperado;
             }
         }
+        
     }
     // Se todas as verificações passaram, o tabuleiro está resolvido
     return true;
+}
+//estrutura para armazenar os valores das cores de um pixel
+struct Pixel {
+    int r, g, b;
+};
+
+//função para salvar o tabuleiro atual em um arquivo ppm
+void salvarTabuleiro(const vector<vector<int>>& tabuleiro, int N,
+                     const vector<vector<int>>& imgVermelho,
+                     const vector<vector<int>>& imgVerde,
+                     const vector<vector<int>>& imgAzul,
+                     int largura, int altura, int valorMaximo, string nomeArquivo){
+  //tamanho de cada peça em pixels
+  int tamLargura = largura / N;
+  int tamAltura = altura / N;
+
+  //criar o arquivo de saida
+  ofstream saida(nomeArquivo);
+
+  //escrever o cabeçalho do ppm
+  saida << "P3" << "\n";
+  saida << tamLargura * N << " " << tamAltura * N << "\n";
+  saida << valorMaximo << "\n";
+
+  //percorrer todos os pixels da imagem de saida
+  for(int y = 0; y < tamAltura * N; y++){
+    for(int x = 0; x < tamLargura * N; x++){
+      //descobrir em qual posicao do tabuleiro esse pixel esta
+      int linhaTabuleiro = y / tamAltura;
+      int colunaTabuleiro = x / tamLargura;
+      //valor da peça que esta nessa posicao
+      int valor = tabuleiro[linhaTabuleiro][colunaTabuleiro];
+
+      //variaveis para armazenar a cor do pixel
+      int vermelho, verde, azul;
+
+      if(valor == 0){
+        //peça vazia fica preta
+        vermelho = 0;
+        verde = 0;
+        azul = 0;
+      }else{
+        //posicao onde essa peça fica na imagem original
+        int linhaOriginal = (valor - 1) / N;
+        int colunaOriginal = (valor - 1) % N;
+        //posicao do pixel dentro da imagem original
+        int yOriginal = linhaOriginal * tamAltura + (y % tamAltura);
+        int xOriginal = colunaOriginal * tamLargura + (x % tamLargura);
+        //copiar a cor do pixel original
+        vermelho = imgVermelho[yOriginal][xOriginal];
+        verde = imgVerde[yOriginal][xOriginal];
+        azul = imgAzul[yOriginal][xOriginal];
+      }
+      //escrever o pixel no arquivo
+      saida << vermelho << " " << verde << " " << azul << " ";
+    }
+    //passa para a proxima linha da imagem
+    saida << "\n";
+  }
+  //fechar o arquivo
+  saida.close();
 }
 
 int main(){
@@ -65,6 +129,29 @@ int main(){
       }
     }
  }
+ string formatoImagem;//formato da imagem
+ int larguraImagem;//largura da imagem
+ int alturaImagem;//altura da imagem
+ int valorMaximo;//valor maximo da cor
+
+ ifstream imagem("files/tucano_960x960.ppm");//abrir a imagem
+
+ if (!imagem.is_open()) {//verificar se a imagem foi aberta com sucesso
+    cout << "Nao foi possivel abrir a imagem." << endl;
+    return 1;
+ }
+
+ imagem >> formatoImagem;//ler o formato da imagem
+ imagem >> larguraImagem;//ler a largura da imagem
+ imagem >> alturaImagem;//ler a altura da imagem
+ imagem >> valorMaximo;//ler o valor maximo da cor
+
+ cout << formatoImagem << endl;//imprimir o formato da imagem
+ cout << larguraImagem << " " << alturaImagem << endl;//imprimir a largura e altura da imagem
+ cout << valorMaximo << endl;//imprimir o valor maximo da cor
+
+
+
  //variaveis para armazenar a posicao da peça vazia
  int linhaVazia = -1;
  int colunaVazia = -1;
